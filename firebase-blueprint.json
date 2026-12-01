@@ -1,0 +1,233 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly visible user/host summary and KYC verification badge without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Public display name." },
+        "avatarUrl": { "type": "string", "description": "Optional avatar URL or local reference." },
+        "bio": { "type": "string", "description": "Optional host or driver bio." },
+        "kycStatus": { "type": "string", "enum": ["unverified", "verified"], "description": "Account verification gate status." },
+        "licenseHash": { "type": "string", "description": "SHA-256 hex digest of verified license locked in identity_hashes." },
+        "hostRating": { "type": "number", "description": "Average host rating from 0 to 5." },
+        "totalTrips": { "type": "integer", "description": "Completed trips count." },
+        "superhost": { "type": "boolean", "description": "Whether the host holds Superhost status." },
+        "verifiedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when KYC completed." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "kycStatus", "hostRating", "totalTrips", "superhost", "createdAt", "updatedAt"]
+    },
+    "PrivateProfile": {
+      "title": "PrivateProfile",
+      "description": "Strictly owner-only PII, locale preferences, and KYC document metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "email": { "type": "string", "description": "Account email address." },
+        "phone": { "type": "string", "description": "Verified phone number." },
+        "legalName": { "type": "string", "description": "Legal name on driver license." },
+        "dobIso": { "type": "string", "description": "Date of birth YYYY-MM-DD (18+)." },
+        "countryCode": { "type": "string", "description": "ISO 3166-1 alpha-2 country code (NG)." },
+        "currencyCode": { "type": "string", "description": "ISO 4217 currency code (NGN)." },
+        "preferredRole": { "type": "string", "enum": ["renter", "owner"], "description": "Active marketplace mode." },
+        "licenseLast4": { "type": "string", "description": "Last 4 characters of driver license." },
+        "licenseExpiryIso": { "type": "string", "description": "Driver license expiration YYYY-MM-DD." },
+        "licenseHash": { "type": "string", "description": "64-char SHA-256 hex hash of normalized license." },
+        "frontIdUri": { "type": "string", "description": "App-local file reference for front ID photo." },
+        "backIdUri": { "type": "string", "description": "App-local file reference for back ID photo." },
+        "selfieUri": { "type": "string", "description": "App-local file reference for biometric selfie." },
+        "kycCompleted": { "type": "boolean", "description": "True when all 3 KYC steps passed." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "email", "countryCode", "currencyCode", "preferredRole", "kycCompleted", "createdAt", "updatedAt"]
+    },
+    "IdentityHashLock": {
+      "title": "IdentityHashLock",
+      "description": "Immutable one-person-one-account lock mapping SHA-256 license hash to owner UID.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "UID that claimed this government ID hash." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on claim." }
+      },
+      "required": ["ownerUid", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User-scoped activity notification.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Notification headline." },
+        "body": { "type": "string", "description": "Notification body text." },
+        "type": { "type": "string", "enum": ["booking", "escrow", "kyc", "message", "system"], "description": "Notification category." },
+        "unread": { "type": "boolean", "description": "Whether notification is unread." },
+        "actionRef": { "type": "string", "description": "Optional related document ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." }
+      },
+      "required": ["title", "body", "type", "unread", "createdAt"]
+    },
+    "VehicleListing": {
+      "title": "VehicleListing",
+      "description": "Peer-to-peer Nigerian vehicle listing authored by a verified host.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Verified host UID." },
+        "ownerName": { "type": "string", "description": "Host display name." },
+        "ownerRating": { "type": "number", "description": "Host rating." },
+        "superhost": { "type": "boolean", "description": "Superhost badge flag." },
+        "ownerVerified": { "type": "boolean", "description": "True for verified host listings." },
+        "make": { "type": "string", "description": "Vehicle manufacturer." },
+        "model": { "type": "string", "description": "Vehicle model name." },
+        "year": { "type": "integer", "description": "Model year." },
+        "category": { "type": "string", "enum": ["Electric", "Sports", "SUV", "Luxury", "Convertible", "Sedan"], "description": "Vehicle category." },
+        "transmission": { "type": "string", "enum": ["Automatic", "Manual"], "description": "Transmission type." },
+        "seats": { "type": "integer", "description": "Passenger seat count." },
+        "fuelType": { "type": "string", "description": "Fuel or powertrain type." },
+        "dailyPriceNgn": { "type": "number", "description": "Base daily rental price in Nigerian Naira (NGN)." },
+        "city": { "type": "string", "description": "Nigerian pickup city." },
+        "country": { "type": "string", "description": "Pickup country (Nigeria)." },
+        "latitude": { "type": "number", "description": "Approximate city latitude." },
+        "longitude": { "type": "number", "description": "Approximate city longitude." },
+        "description": { "type": "string", "description": "Vehicle listing description." },
+        "features": { "type": "array", "description": "Bounded list of feature tags." },
+        "photoRefs": { "type": "array", "description": "Bounded list of photo asset keys or local URIs." },
+        "instantBook": { "type": "boolean", "description": "Instant book availability." },
+        "listingStatus": { "type": "string", "enum": ["approved", "paused"], "description": "Listing visibility status." },
+        "rating": { "type": "number", "description": "Vehicle rating." },
+        "tripCount": { "type": "integer", "description": "Completed trip count." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["ownerId", "ownerName", "ownerRating", "superhost", "ownerVerified", "make", "model", "year", "category", "transmission", "seats", "fuelType", "dailyPriceNgn", "city", "country", "latitude", "longitude", "description", "features", "photoRefs", "instantBook", "listingStatus", "rating", "tripCount", "createdAt", "updatedAt"]
+    },
+    "BookingRecord": {
+      "title": "BookingRecord",
+      "description": "Trip reservation and dual-signoff escrow handover record between verified Nigerian participants.",
+      "type": "object",
+      "properties": {
+        "renterId": { "type": "string", "description": "Verified renter UID." },
+        "renterName": { "type": "string", "description": "Renter display name." },
+        "ownerId": { "type": "string", "description": "Verified host UID." },
+        "ownerName": { "type": "string", "description": "Host display name." },
+        "participantUids": { "type": "array", "description": "2-element list [renterId, ownerId] for participant scoping." },
+        "vehicleId": { "type": "string", "description": "Booked vehicle identifier." },
+        "vehicleTitle": { "type": "string", "description": "Year Make Model snapshot." },
+        "vehicleCategory": { "type": "string", "description": "Vehicle category snapshot." },
+        "vehicleCity": { "type": "string", "description": "Nigerian pickup city snapshot." },
+        "vehiclePhotoRef": { "type": "string", "description": "Primary photo reference snapshot." },
+        "startDateIso": { "type": "string", "description": "Trip start date YYYY-MM-DD." },
+        "endDateIso": { "type": "string", "description": "Trip end date YYYY-MM-DD." },
+        "totalDays": { "type": "integer", "description": "Number of rental days." },
+        "dailyPriceNgn": { "type": "number", "description": "Daily rate in NGN." },
+        "protectionPlan": { "type": "string", "enum": ["minimum", "standard", "premium"], "description": "Selected insurance protection tier." },
+        "protectionFeeNgn": { "type": "number", "description": "Protection fee in NGN." },
+        "platformFeeNgn": { "type": "number", "description": "12% platform fee in NGN." },
+        "taxesNgn": { "type": "number", "description": "7.5% Nigeria VAT in NGN." },
+        "securityDepositNgn": { "type": "number", "description": "Refundable security deposit in NGN." },
+        "totalAmountNgn": { "type": "number", "description": "Total amount charged to escrow in NGN." },
+        "displayCurrency": { "type": "string", "description": "Currency (NGN)." },
+        "paymentLast4": { "type": "string", "description": "Masked card last 4 digits." },
+        "paymentStatus": { "type": "string", "enum": ["escrow_hold", "released", "refunded"], "description": "Escrow vault status." },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "active", "completed", "cancelled"], "description": "Booking lifecycle status." },
+        "unlockCode": { "type": "string", "description": "Contactless lockbox code." },
+        "releasePin": { "type": "string", "description": "6-digit handover release PIN." },
+        "renterVerified": { "type": "boolean", "description": "Renter handover signoff flag." },
+        "ownerVerified": { "type": "boolean", "description": "Owner handover signoff flag." },
+        "renterChecklistDone": { "type": "boolean", "description": "Renter inspection checklist completed." },
+        "ownerChecklistDone": { "type": "boolean", "description": "Owner inspection checklist completed." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["renterId", "renterName", "ownerId", "ownerName", "participantUids", "vehicleId", "vehicleTitle", "vehicleCategory", "vehicleCity", "vehiclePhotoRef", "startDateIso", "endDateIso", "totalDays", "dailyPriceNgn", "protectionPlan", "protectionFeeNgn", "platformFeeNgn", "taxesNgn", "securityDepositNgn", "totalAmountNgn", "displayCurrency", "paymentLast4", "paymentStatus", "status", "unlockCode", "releasePin", "renterVerified", "ownerVerified", "renterChecklistDone", "ownerChecklistDone", "createdAt", "updatedAt"]
+    },
+    "TripMessage": {
+      "title": "TripMessage",
+      "description": "Verified trip-scoped chat message with denormalized participants and anti-scam redaction indicator.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "description": "Parent booking ID." },
+        "participantUids": { "type": "array", "description": "Denormalized participant UIDs from parent booking." },
+        "senderId": { "type": "string", "description": "Verified sender UID." },
+        "senderName": { "type": "string", "description": "Sender display name." },
+        "body": { "type": "string", "description": "Sanitized message text." },
+        "redactedPii": { "type": "boolean", "description": "True if off-platform contact or payment info was masked." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on send." }
+      },
+      "required": ["bookingId", "participantUids", "senderId", "senderName", "body", "redactedPii", "createdAt"]
+    },
+    "IncidentReport": {
+      "title": "IncidentReport",
+      "description": "Verified user safety, scam, or vehicle incident report.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "description": "Verified reporter UID." },
+        "targetUserId": { "type": "string", "description": "Reported user or host ID." },
+        "bookingId": { "type": "string", "description": "Optional related booking ID." },
+        "category": { "type": "string", "description": "Incident category." },
+        "description": { "type": "string", "description": "Detailed report description." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on submission." }
+      },
+      "required": ["reporterId", "targetUserId", "category", "description", "createdAt"]
+    },
+    "UserReview": {
+      "title": "UserReview",
+      "description": "Immutable verified user-to-user rating and review linked to a confirmed and completed rental booking.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "description": "Completed booking ID." },
+        "vehicleId": { "type": "string", "description": "Reviewed vehicle ID." },
+        "vehicleTitle": { "type": "string", "description": "Vehicle title snapshot." },
+        "reviewerId": { "type": "string", "description": "Verified reviewer UID." },
+        "reviewerName": { "type": "string", "description": "Reviewer display name." },
+        "reviewerRole": { "type": "string", "enum": ["renter", "owner"], "description": "Role of reviewer in the booking." },
+        "targetUserId": { "type": "string", "description": "Counterparty UID being rated." },
+        "targetUserName": { "type": "string", "description": "Counterparty display name." },
+        "rating": { "type": "integer", "description": "Star rating from 1 to 5." },
+        "comment": { "type": "string", "description": "Sanitized review feedback." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." }
+      },
+      "required": ["bookingId", "vehicleId", "vehicleTitle", "reviewerId", "reviewerName", "reviewerRole", "targetUserId", "targetUserName", "rating", "comment", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/public_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public user/host summaries and KYC verification flags."
+    },
+    "/identity_hashes/{hashId}": {
+      "schema": { "$ref": "#/entities/IdentityHashLock" },
+      "description": "Immutable government ID hash locks preventing duplicate scam accounts."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateProfile" },
+      "description": "Owner-isolated PII, currency preference, and KYC metadata."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "User-scoped trip, escrow, and KYC notifications."
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/VehicleListing" },
+      "description": "Approved marketplace and host-owned vehicle listings."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingRecord" },
+      "description": "Bookings and dual-signoff escrow verification records."
+    },
+    "/bookings/{bookingId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/TripMessage" },
+      "description": "Verified participant-only trip chat messages."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/IncidentReport" },
+      "description": "Scam and safety incident reports submitted by verified users."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/UserReview" },
+      "description": "Verified user-to-user ratings and reviews for completed bookings."
+    }
+  }
+}

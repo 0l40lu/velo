@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer crisp shield ring within 66dp safe zone (center 54,54) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,25 L77,33.5 L77,53 C77,67.5 67.2,78.4 54,83 C40.8,78.4 31,67.5 31,53 L31,33.5 Z M54,30.5 L36.5,37 L36.5,53 C36.5,64.2 43.8,72.9 54,77 C64.2,72.9 71.5,64.2 71.5,53 L71.5,37 Z" />
+    <!-- Bold VeloDrive aerodynamic chevron + wheel arch -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M41,44 L54,67 L67,44 L60.2,44 L54,55.5 L47.8,44 Z" />
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M54,38 m-3.2,0 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" />
+</vector>
